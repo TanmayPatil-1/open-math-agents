@@ -1,0 +1,59 @@
+name: macedon-compile
+
+# Macedon off-VM compile lane (GH-ACTIONS-LANE-1, owner directive
+# Nov 30 2026 ~17:05 ET). Runs compile-queue jobs on Actions runners
+# instead of the memory-starved VM. Verification only: no publication,
+# no submission. Verdicts are judged from the uploaded full log by log
+# content (each wrapper's own PASS markers), never from exit codes alone.
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Compile-queue job name (folder under macedon-lane/jobs/)"
+        required: true
+        default: "fill-lemma-sq-inj-nat"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Mathlib .lake (pinned rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/workspace/lefttosolve/lean-env/proj/.lake
+          key: macedon-mathlib-v4.36.0-fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+      - name: Run job (full log captured)
+        shell: bash
+        run: |
+          set -o pipefail
+          bash macedon-lane/run-job.sh "${{ inputs.job }}" 2>&1 | tee lane-console.log
+
+      - name: Upload full log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macedon-log-${{ inputs.job }}-${{ github.run_id }}
+          path: |
+            macedon-lane-log-${{ inputs.job }}.txt
+            lane-console.log
+
+      - name: Log tail to run summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Macedon compile lane — ${{ inputs.job }}"
+            echo '```'
+            tail -n 60 "macedon-lane-log-${{ inputs.job }}.txt" 2>/dev/null || tail -n 60 lane-console.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
