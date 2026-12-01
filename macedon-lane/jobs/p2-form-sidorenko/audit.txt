@@ -1,0 +1,4 @@
+SidorenkoConjecture.sidorenko_tree
+SidorenkoTreeDraft.tree_nonneg_matrix_sidorenko
+SidorenkoTreeDraft.sum_prod_adjIndicator_eq_homCount
+SidorenkoTreeDraft.homDensity_completeGraph_fin_two_eq
