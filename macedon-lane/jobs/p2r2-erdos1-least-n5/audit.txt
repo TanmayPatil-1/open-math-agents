@@ -1,0 +1,2 @@
+Erdos1.erdos_1.variants.least_N_5
+Erdos1.OMA.solution
