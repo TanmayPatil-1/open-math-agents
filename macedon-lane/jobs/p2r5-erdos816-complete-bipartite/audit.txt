@@ -1,0 +1,3 @@
+OMA.solution
+Erdos816.erdos_816.degree_inl
+Erdos816.erdos_816.degree_inr
