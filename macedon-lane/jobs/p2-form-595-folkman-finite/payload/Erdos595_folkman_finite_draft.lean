@@ -371,15 +371,23 @@ theorem erdos_595.variants.folkman_finite :
   obtain ⟨m, hm⟩ := Folkman595Aux.triangle_ramsey hn0
   obtain ⟨V, hfin, G, hfree, hmono⟩ := Folkman595Aux.folkman_of_indices hn0 hm
   haveI : Finite V := hfin
-  refine ⟨V, Fintype.ofFinite V, G, ?_, ?_⟩
-  · -- `G` is $K_4$-free: a $K_4$ containment would contradict `hfree`.
+  have hcf : G.CliqueFree 4 := by
+    -- `G` is $K_4$-free: a $K_4$ containment would contradict `hfree`.
     by_contra hnot
     rw [SimpleGraph.not_cliqueFree_iff_top_isContained] at hnot
     exact (SimpleGraph.not_free.mpr hnot) hfree
+  refine ⟨ULift V, Fintype.ofFinite (ULift V), G.comap ULift.down, ?_, ?_⟩
+  · exact hcf.comap ⟨⟨⟨ULift.down, fun h => h⟩, Equiv.ulift.injective⟩⟩
   · -- If `G` were the union of `n` triangle-free graphs, `hmono` would put a
     -- $K_3$ inside one of them, contradicting its triangle-freeness.
     intro H hH hEq
-    obtain ⟨i, hi⟩ := hmono H hEq
-    exact hi.not_cliqueFree (hH i)
+    have hEq' : G = ⨆ i, (H i).comap ULift.up := by
+      apply SimpleGraph.ext
+      funext x y
+      have h := congrArg (fun K : SimpleGraph _ => K.Adj (ULift.up x) (ULift.up y)) hEq
+      simpa only [SimpleGraph.comap_adj, SimpleGraph.iSup_adj] using h
+    obtain ⟨i, hi⟩ := hmono (fun i => (H i).comap ULift.up) hEq'
+    exact hi.not_cliqueFree ((hH i).comap
+      ⟨⟨⟨ULift.up, fun h => h⟩, Equiv.ulift.symm.injective⟩⟩)
 
 end Erdos595
