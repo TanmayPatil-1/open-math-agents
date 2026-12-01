@@ -135,7 +135,7 @@ theorem sum_floor_div_le (n : ℕ) (A : Finset ℕ) (hA : IsLcmFree n A) :
     intro a ha
     rw [multiples_filter_eq_image (one_le_of_mem hA ha),
       Finset.card_image_of_injective _ (mul_injective_of_pos (one_le_of_mem hA ha)),
-      Nat.card_Icc]
+      Finset.card_Icc]
     omega
   calc ∑ a ∈ A, n / a
       = ∑ a ∈ A, ((Finset.Icc 1 n).filter fun m ↦ a ∣ m).card :=
