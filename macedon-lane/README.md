@@ -1,4 +1,4 @@
-# Macedon compile lane (GH-ACTIONS-LANE-2)
+# Macedon compile lane (GH-ACTIONS-LANE-3)
 
 Off-VM compile lane for the Macedon research fleet's compile queue, built
 under the owner's direct order (Nov 30 2026 ~17:05 ET: "solve the dang
