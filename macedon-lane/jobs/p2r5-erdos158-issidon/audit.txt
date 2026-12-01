@@ -1,0 +1,2 @@
+OMA.solution
+Erdos158.erdos_158.variants.isSidon
