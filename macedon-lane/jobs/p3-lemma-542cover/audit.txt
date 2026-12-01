@@ -1,0 +1,2 @@
+Erdos542.sum_floor_div_le
+Erdos542.sum_recip_harmonic_le
