@@ -1,17 +1,33 @@
 name: macedon-compile
 
-# Macedon off-VM compile lane (GH-ACTIONS-LANE-2, Packet 6C revision of
-# GH-ACTIONS-LANE-1). Runs compile-queue jobs on Actions runners instead
-# of the memory-starved VM. Verification only: no publication, no
-# submission. Verdicts are judged from the uploaded full log by log
-# content (each wrapper's own PASS markers), never from exit codes alone.
+# Macedon off-VM compile lane (GH-ACTIONS-LANE-4, FC-LANE EXTENSION of
+# GH-ACTIONS-LANE-2 / Packet 6C and the v3 adapter generalization).
+# Runs compile-queue jobs on Actions runners instead of the
+# memory-starved VM. Verification only: no publication, no submission.
+# Verdicts are judged from the uploaded full log by log content (each
+# job's COMPILE / AUDIT / CLOSURE BUILD exit lines), never from exit
+# codes alone.
 #
-# Security (Packet 6C fix): the dispatch input is NEVER interpolated
-# into a run: script. It reaches steps only through env: and is used as
-# a quoted shell variable; the adapter additionally enforces a strict
-# job-ID pattern plus an explicit allowlist. Artifact name/paths are
-# fixed strings (the run id is GitHub-generated, never user input).
-# Checkout credentials are not persisted; permissions stay read-only.
+# v4 workflow changes vs the placed version (MINIMAL, flagged for parent
+# review before placement):
+#   1. NEW cache step: pristine FormalConjectures tree at the fleet pin
+#      9097e2f, restored into ~/.cache/macedon/fc-tree-<pin> where
+#      run-job.sh v4 looks for it (fixed key; the pin is immutable).
+#   2. NEW cache step: the FC work tree's .lake/build (built FC / Util /
+#      OMA oleans), under a per-run key with a restore-keys prefix so
+#      builds ACCUMULATE across runs (each run restores the newest
+#      prior build and saves its own under a fresh key).
+# Nothing else changes: same dispatch input handling (env: only, never
+# interpolated into a run: script), same permissions, same artifact
+# upload, same Mathlib v4.36.0 cache step for mathlib-env jobs.
+#
+# Security (Packet 6C fix, unchanged): the dispatch input is NEVER
+# interpolated into a run: script. It reaches steps only through env:
+# and is used as a quoted shell variable; the adapter additionally
+# enforces a strict job-ID pattern plus an explicit allowlist. Artifact
+# name/paths are fixed strings (the run id is GitHub-generated, never
+# user input). Checkout credentials are not persisted; permissions stay
+# read-only.
 
 on:
   workflow_dispatch:
@@ -40,6 +56,20 @@ jobs:
         with:
           path: /home/runner/workspace/lefttosolve/lean-env/proj/.lake
           key: macedon-mathlib-v4.36.0-fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+      - name: Cache FormalConjectures tree (pin 9097e2f)
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/macedon/fc-tree-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          key: macedon-fc-tree-9097e2f90e66d2f6244209cb1c07f7120d17ec53
+
+      - name: Cache FC build artifacts (.lake/build, accumulating)
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/workspace/lefttosolve/event-nov28/lean-proj/formal-conjectures/.lake/build
+          key: macedon-fc-build-v4.33.1-${{ github.run_id }}
+          restore-keys: |
+            macedon-fc-build-v4.33.1-
 
       - name: Run job (full log captured)
         shell: bash
