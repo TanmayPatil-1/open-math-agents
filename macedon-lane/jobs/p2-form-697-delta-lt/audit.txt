@@ -1,0 +1,4 @@
+Erdos697.erdos_697.variants.delta_lt
+Erdos697.density_exists
+Erdos697.hasDensity_period_value
+Erdos697.sum_recip_lt
