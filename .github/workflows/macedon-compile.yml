@@ -1,10 +1,17 @@
 name: macedon-compile
 
-# Macedon off-VM compile lane (GH-ACTIONS-LANE-1, owner directive
-# Nov 30 2026 ~17:05 ET). Runs compile-queue jobs on Actions runners
-# instead of the memory-starved VM. Verification only: no publication,
-# no submission. Verdicts are judged from the uploaded full log by log
+# Macedon off-VM compile lane (GH-ACTIONS-LANE-2, Packet 6C revision of
+# GH-ACTIONS-LANE-1). Runs compile-queue jobs on Actions runners instead
+# of the memory-starved VM. Verification only: no publication, no
+# submission. Verdicts are judged from the uploaded full log by log
 # content (each wrapper's own PASS markers), never from exit codes alone.
+#
+# Security (Packet 6C fix): the dispatch input is NEVER interpolated
+# into a run: script. It reaches steps only through env: and is used as
+# a quoted shell variable; the adapter additionally enforces a strict
+# job-ID pattern plus an explicit allowlist. Artifact name/paths are
+# fixed strings (the run id is GitHub-generated, never user input).
+# Checkout credentials are not persisted; permissions stay read-only.
 
 on:
   workflow_dispatch:
@@ -25,6 +32,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Cache Mathlib .lake (pinned rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
         uses: actions/cache@v4
@@ -34,26 +43,30 @@ jobs:
 
       - name: Run job (full log captured)
         shell: bash
+        env:
+          JOB_NAME: ${{ inputs.job }}
         run: |
           set -o pipefail
-          bash macedon-lane/run-job.sh "${{ inputs.job }}" 2>&1 | tee lane-console.log
+          bash macedon-lane/run-job.sh "$JOB_NAME" 2>&1 | tee lane-console.log
 
       - name: Upload full log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: macedon-log-${{ inputs.job }}-${{ github.run_id }}
+          name: macedon-log-${{ github.run_id }}
           path: |
-            macedon-lane-log-${{ inputs.job }}.txt
+            macedon-lane-log.txt
             lane-console.log
 
       - name: Log tail to run summary
         if: always()
         shell: bash
+        env:
+          JOB_NAME: ${{ inputs.job }}
         run: |
           {
-            echo "## Macedon compile lane — ${{ inputs.job }}"
+            echo "## Macedon compile lane — $JOB_NAME"
             echo '```'
-            tail -n 60 "macedon-lane-log-${{ inputs.job }}.txt" 2>/dev/null || tail -n 60 lane-console.log
+            tail -n 60 macedon-lane-log.txt 2>/dev/null || tail -n 60 lane-console.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
