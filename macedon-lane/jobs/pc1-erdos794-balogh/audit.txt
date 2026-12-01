@@ -1,0 +1,2 @@
+OMA.solution
+Erdos794.erdos_794.variants.balogh
