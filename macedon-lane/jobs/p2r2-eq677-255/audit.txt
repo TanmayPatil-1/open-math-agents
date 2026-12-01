@@ -1,0 +1,2 @@
+EquationalTheories_677_255.Equation255_not_implies_Equation677
+EquationalTheories_677_255.OMA.solution
