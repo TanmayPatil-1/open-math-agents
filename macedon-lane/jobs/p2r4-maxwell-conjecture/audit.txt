@@ -1,0 +1,2 @@
+OMA.solution
+Arxiv.«2607.27197».maxwell_conjecture.counterexample_morse
