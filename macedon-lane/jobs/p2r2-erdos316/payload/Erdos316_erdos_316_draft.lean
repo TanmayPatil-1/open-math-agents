@@ -1,4 +1,4 @@
-import FormalConjectures.ErdosProblems.316
+import FormalConjectures.ErdosProblems.«316»
 
 /-!
 # Erdős Problem 316 — DRAFT, NOT VERIFIED
