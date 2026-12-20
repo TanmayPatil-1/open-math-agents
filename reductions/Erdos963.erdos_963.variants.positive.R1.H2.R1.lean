@@ -6,7 +6,7 @@ import OMAReductions.R_Erdos963_erdos_963_variants_positive_R1
 A dimension cutoff and finite height bound for the odd-set step of Erdős 963.
 
 We start from @Yass89's reduction of the positive variant. The first
-hypothesis handles dimensions seven through ten without rigidity. The second
+hypothesis handles dimensions seven through twelve without rigidity. The second
 bounds the height of a primitive rigid set using a determinant. The last
 hypothesis concerns only finitely many candidate sets for each fixed k.
 The dimension itself is still unbounded.
@@ -19,9 +19,9 @@ open Finset
 
 namespace OMA.R_Erdos963_erdos_963_variants_positive_R1_H2_R1
 
-/-- Odd positive integers through dimension ten. -/
+/-- Odd positive integers through dimension twelve. -/
 def H1 : Prop :=
-  ∀ k : ℕ, 7 ≤ k → k ≤ 10 → ∀ O : Finset ℤ, (∀ x ∈ O, 0 < x ∧ Odd x) →
+  ∀ k : ℕ, 7 ≤ k → k ≤ 12 → ∀ O : Finset ℤ, (∀ x ∈ O, 0 < x ∧ Odd x) →
     (∀ D ⊆ O, D.card = k + 1 → ¬ AddDissociated (D : Set ℤ)) → O.card ≤ 2 ^ k
 
 /-- A height bound for primitive rigid inputs, with no lower bound on their size. -/
@@ -34,9 +34,9 @@ def H2 : Prop :=
     ∀ x ∈ O, ∀ y ∈ O, ψ x = ψ y) →
     ∀ x ∈ O, x ^ 2 ≤ (((k : ℤ) - 2) * ((2 * ((k + 1) / 2) : ℕ) : ℤ) ^ 2 + 1) ^ (k - 1)
 
-/-- The remaining bounded search spaces in dimensions at least eleven. -/
+/-- The remaining bounded search spaces in dimensions at least thirteen. -/
 def H3 : Prop :=
-  ∀ k : ℕ, 11 ≤ k → ∀ O : Finset ℤ,
+  ∀ k : ℕ, 13 ≤ k → ∀ O : Finset ℤ,
     (∀ x ∈ O, 0 < x ∧ Odd x ∧ x ^ 2 ≤ (((k : ℤ) - 2) * ((2 * ((k + 1) / 2) : ℕ) : ℤ) ^ 2 + 1) ^ (k - 1)) →
     (O.gcd id).natAbs = 1 →
     (∀ D ⊆ O, D.card = k + 1 → ¬ AddDissociated (D : Set ℤ)) →
@@ -142,7 +142,7 @@ private theorem primitive_copy (ne : O.Nonempty) (ho : ∀ a ∈ O, 0 < a ∧ Od
 
 theorem main : H1 → H2 → H3 → OMA.R_Erdos963_erdos_963_variants_positive_R1.H2 := by
   intro low bound rest k hk O ho hd hr
-  by_cases small : k ≤ 10
+  by_cases small : k ≤ 12
   · exact low k hk small O ho hd
   rcases O.eq_empty_or_nonempty with rfl | ne
   · simp
@@ -150,6 +150,6 @@ theorem main : H1 → H2 → H3 → OMA.R_Erdos963_erdos_963_variants_positive_R
   have big : 11 ≤ k := by omega
   have ht := bound k big A pa ga da ra
   rw [← ca]
-  exact rest k big A (fun a ha => ⟨(pa a ha).1, (pa a ha).2, ht a ha⟩) ga da ra
+  exact rest k (by omega) A (fun a ha => ⟨(pa a ha).1, (pa a ha).2, ht a ha⟩) ga da ra
 
 end OMA.R_Erdos963_erdos_963_variants_positive_R1_H2_R1
